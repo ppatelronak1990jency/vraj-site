@@ -19,14 +19,16 @@ html,body{margin:0;height:100%;background:#5a4122;font-family:system-ui,sans-ser
 #need h2{color:#6b4f2a}
 </style></head><body>
 <div id="splash"><img src="icon-512.png" alt="VRAJ"><p>VRAJ GROUP · SITE</p><div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
-<div id="need"><h2>VRAJ Site</h2><p>Open your personal link once (the one Ravi sent you on WhatsApp). After that, this app remembers you.</p></div>
+<div id="need"><h2>VRAJ Site</h2><p>Paste your personal link (the one Ravi sent you on WhatsApp) once. After that, this app remembers you.</p>
+<input id="lk" placeholder="Paste link here" style="width:100%;padding:13px;border:1px solid #d8cdbd;border-radius:10px;font-size:16px;box-sizing:border-box">
+<button onclick="useLink()" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:10px;background:#6b4f2a;color:#fff;font-size:16px;font-weight:600">Open my app</button>
+<p id="err" style="color:#c0392b"></p></div>
 <iframe id="app" title="VRAJ Site" allow="camera; microphone; clipboard-write; geolocation"></iframe>
 <script>
 const EXEC='https://script.google.com/macros/s/AKfycbyQBVrMRzLmIhbAdg2UfgCd3DccuSIv2uNRlA7W4yHvmGeFQ9dSspjR-hYOeNmZR8Xsug/exec';
 const q=new URLSearchParams(location.search);
 let code=q.get('u');
 try{ if(code) localStorage.setItem('vraj-code',code); else code=localStorage.getItem('vraj-code'); }catch(e){}
-if(code && q.get('u')) history.replaceState(null,'',location.pathname); // keep the code out of the address bar
 const f=document.getElementById('app'), sp=document.getElementById('splash');
 if(!code){ sp.style.display='none'; document.getElementById('need').style.display='block'; }
 else{
@@ -34,5 +36,8 @@ else{
   const done=()=>{f.style.opacity=1;sp.style.opacity=0;setTimeout(()=>sp.remove(),450)};
   f.onload=()=>setTimeout(done,1200); setTimeout(done,9000);
 }
+function useLink(){const v=document.getElementById('lk').value.trim();const m=/[?&]u=([^&#\s]+)/.exec(v)||/^((?:own|c)-[\w-]+)$/.exec(v);
+  if(!m){document.getElementById('err').textContent='That does not look like a VRAJ Site link. Copy the whole link from WhatsApp.';return}
+  try{localStorage.setItem('vraj-code',decodeURIComponent(m[1]))}catch(e){} location.replace(location.pathname+'?u='+encodeURIComponent(decodeURIComponent(m[1])))}
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
